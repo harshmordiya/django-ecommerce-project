@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Correct{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="profile-card">
+        <div class="profile-avatar">
+            {{ request.user.first_name|default:request.user.username|first|upper }}
+        </div>
+
+        <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+        <p class="auth-subtitle">Customer account details and quick actions.</p>
+
+        <div class="profile-info">
+            <div class="profile-row">
+                <span>Full Name</span>
+                <strong>{{ request.user.get_full_name|default:"Not provided" }}</strong>
+            </div>
+            <div class="profile-row">
+                <span>Email Address</span>
+                <strong>{{ request.user.email|default:request.user.username }}</strong>
+            </div>
+            <div class="profile-row">
+                <span>Contact Number</span>
+                <strong class="tabular-nums">{{ profile.contact|default:"Not provided" }}</strong>
+            </div>
+            <div class="profile-row">
+                <span>Total Orders</span>
+                <strong class="tabular-nums">{{ order_count }}</strong>
+            </div>
+            <div class="profile-row">
+                <span>Member Since</span>
+                <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <a href="{% url 'order_list' %}" class="primary-btn">View My Orders</a>
+            <a href="{% url 'order_create' %}" class="secondary-btn">Place New Order</a>
+            <a href="{% url 'customer_logout' %}" class="danger-btn">Logout</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

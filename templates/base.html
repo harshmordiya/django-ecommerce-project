@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Correct | Assignment & Service Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+    <div class="nav-container">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-icon">C</span>
+            CORRECT
+        </a>
+
+        <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="mainNav"
+        >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+
+        <nav class="main-nav" id="mainNav">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+            <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+            <a href="{% url 'contact_submit' %}" class="{% if request.resolver_match.url_name == 'contact_submit' %}active{% endif %}">Contact</a>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'order_list' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}">My Orders</a>
+                <a href="{% url 'customer_profile' %}" class="{% if request.resolver_match.url_name == 'customer_profile' %}active{% endif %}">Profile</a>
+            {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+            {% if request.user.is_authenticated %}
+                {% if request.user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-admin-pill">Admin Panel</a>
+                {% endif %}
+                <a href="{% url 'customer_logout' %}" class="nav-login">Logout</a>
+            {% else %}
+                <a href="{% url 'customer_login' %}" class="nav-login">Login</a>
+                <a href="{% url 'customer_register' %}" class="nav-register">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+{% block global_messages %}
+{% if messages %}
+    <div class="global-messages">
+        {% for message in messages %}
+            <div class="message {{ message.tags }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
+
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <a href="{% url 'home' %}" class="brand">
+                <span class="brand-icon">C</span>
+                CORRECT
+            </a>
+            <p>A clean, organized platform for managing services, assignment orders, payments, and customer support in one place.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Public</h4>
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'about' %}">About &amp; Services</a></li>
+                <li><a href="{% url 'contact_submit' %}">Contact Us</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Account</h4>
+            <ul>
+                {% if request.user.is_authenticated %}
+                    <li><a href="{% url 'customer_profile' %}">My Profile</a></li>
+                    <li><a href="{% url 'order_list' %}">My Orders</a></li>
+                    <li><a href="{% url 'order_create' %}">Place Order</a></li>
+                {% else %}
+                    <li><a href="{% url 'customer_login' %}">Customer Login</a></li>
+                    <li><a href="{% url 'customer_register' %}">Create Account</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Admin</h4>
+            <ul>
+                <li><a href="{% url 'admin_login' %}">Custom Admin Login</a></li>
+                <li><a href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+                <li><a href="/admin/">Default Django Admin</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="copyright">
+        <span>&copy; 2026 Correct Platform. All rights reserved.</span>
+        <span>Built with Django</span>
+    </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

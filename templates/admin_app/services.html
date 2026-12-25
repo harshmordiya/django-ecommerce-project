@@ -1,0 +1,106 @@
+{% extends 'admin_app/admin_base.html' %}
+
+{% block title %}Services & Pricing | Correct Admin{% endblock %}
+{% block page_heading %}Services &amp; Pricing{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Services &amp; Pricing</h1>
+        <p>Add new packages, update visibility, and manage catalog rates.</p>
+    </div>
+    <div class="header-actions">
+        <span class="admin-badge">{{ total_services }} Services</span>
+        <a href="/admin/admin_app/service/" class="secondary-btn btn-sm">Edit in Django Admin</a>
+    </div>
+</div>
+
+<div class="table-card" style="padding: 24px;">
+    <h2 style="font-size: 17px; margin-bottom: 16px;">Add New Service</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="service_name">Service Name</label>
+                <input type="text" id="service_name" name="name" placeholder="e.g. Report Formatting" required>
+            </div>
+            <div class="form-group">
+                <label for="service_price">Price (&#8377;)</label>
+                <input type="number" step="0.01" min="0" id="service_price" name="price" placeholder="499.00" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="service_desc">Description</label>
+            <textarea id="service_desc" name="description" style="min-height: 86px;" placeholder="Briefly describe what this service includes..." required></textarea>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer;">
+                <input type="checkbox" name="is_active" checked style="width: 16px; height: 16px; accent-color: var(--color-primary);">
+                Show on public website immediately
+            </label>
+            <button type="submit" class="primary-btn btn-sm">+ Add Service</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h2>Existing Services</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Visibility</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr>
+                    <td class="tabular-nums">#{{ service.id }}</td>
+                    <td><strong>{{ service.name }}</strong></td>
+                    <td class="message-cell">{{ service.description|truncatechars:65 }}</td>
+                    <td class="tabular-nums"><strong>&#8377;{{ service.price }}</strong></td>
+                    <td>
+                        <span class="status-badge {% if service.is_active %}status-success{% else %}status-pending{% endif %}">
+                            {% if service.is_active %}Active{% else %}Hidden{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="inline-status-form">
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="service_id" value="{{ service.id }}">
+                                <button type="submit" class="secondary-btn btn-sm">
+                                    {% if service.is_active %}Hide{% else %}Activate{% endif %}
+                                </button>
+                            </form>
+                            <form method="POST" onsubmit="return confirm('Delete this service?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="service_id" value="{{ service.id }}">
+                                <button type="submit" class="danger-btn btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-message">No services added yet. Use the form above to add your first package.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

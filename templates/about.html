@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us | Correct{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+    <span class="eyebrow-tag">About Correct</span>
+    <h1>Simple, Structured &amp; Reliable</h1>
+    <p>
+        Correct brings together public services, customer accounts, assignment orders,
+        payments, and enquiry management in one clean Django platform.
+    </p>
+</section>
+
+<section class="about-content">
+    <div class="about-card">
+        <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+        </div>
+        <h2>Who We Are</h2>
+        <p>
+            Correct is a modular platform built to simplify service requests, order tracking,
+            and customer communication with a fast and uncluttered interface.
+        </p>
+    </div>
+
+    <div class="about-card">
+        <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+        </div>
+        <h2>Our Mission</h2>
+        <p>
+            To deliver an easy-to-use digital experience where customers can register,
+            submit assignment orders, and follow updates without friction.
+        </p>
+    </div>
+
+    <div class="about-card">
+        <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+        </div>
+        <h2>Our Architecture</h2>
+        <p>
+            Separate Django apps handle public content, customer accounts, orders, payments,
+            contact enquiries, and the admin dashboard for clean maintainability.
+        </p>
+    </div>
+</section>
+
+{% if services %}
+<section class="services-section" style="padding-top: 24px;">
+    <div class="section-heading">
+        <span class="eyebrow-tag">Pricing</span>
+        <h2>All Available Services</h2>
+        <p>Transparent rates across every active service we offer.</p>
+    </div>
+
+    <div class="services-grid">
+        {% for service in services %}
+        <div class="service-card">
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+            <div class="service-price tabular-nums">&#8377;{{ service.price }}</div>
+            <a href="{% url 'order_create' %}" class="primary-btn btn-sm">Place Order</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

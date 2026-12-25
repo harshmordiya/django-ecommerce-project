@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Place New Order | Correct{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card auth-card-wide">
+        <div style="text-align: center;">
+            <span class="eyebrow-tag">New Assignment Order</span>
+            <h1 style="margin-top: 12px;">Place an Order</h1>
+            <p class="auth-subtitle">Select a service package or enter your order details below.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="title">Order Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Web Development Project Report"
+                    maxlength="200"
+                    required
+                >
+            </div>
+
+            {% if services %}
+            <div class="form-group">
+                <label for="service_id">Select Service (Optional)</label>
+                <select id="service_id" name="service_id">
+                    <option value="">-- Custom / Choose later --</option>
+                    {% for service in services %}
+                        <option value="{{ service.id }}" data-price="{{ service.price }}">
+                            {{ service.name }} — &#8377;{{ service.price }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="total_amount">Estimated Amount (&#8377;)</label>
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        id="total_amount"
+                        name="total_amount"
+                        value="0.00"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Instructions / Notes</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe your requirements, deadline, or notes..."
+                ></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn">Submit Order</button>
+        </form>
+
+        <p class="auth-footer">
+            <a href="{% url 'order_list' %}">&larr; Back to My Orders</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

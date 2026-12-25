@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders | Correct{% endblock %}
+
+{% block content %}
+<section class="orders-page">
+    <div class="orders-container">
+        <div class="orders-header">
+            <div>
+                <span class="eyebrow-tag">My Account</span>
+                <h1>My Orders</h1>
+                <p>Track and manage all your assignment orders in one place.</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'order_create' %}" class="primary-btn">+ Place New Order</a>
+                <a href="{% url 'home' %}" class="secondary-btn">Back Home</a>
+            </div>
+        </div>
+
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-top">
+                    <div>
+                        <span class="order-label">Order Number</span>
+                        <h3 class="tabular-nums">#{{ order.order_number }}</h3>
+                    </div>
+
+                    <span class="order-status
+                        {% if order.status == 'completed' %}status-completed
+                        {% elif order.status == 'processing' %}status-processing
+                        {% elif order.status == 'cancelled' %}status-cancelled
+                        {% else %}status-pending{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="order-divider"></div>
+
+                <div class="order-product">
+                    <div class="product-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                    </div>
+                    <div class="product-info">
+                        <h3>{{ order.title }}</h3>
+                        <p>{{ order.description|default:"No additional notes provided."|truncatechars:110 }}</p>
+                    </div>
+                </div>
+
+                <div class="order-divider"></div>
+
+                <div class="order-bottom">
+                    <div class="order-meta">
+                        <div>
+                            <span>Quantity</span>
+                            <strong class="tabular-nums">{{ order.quantity }}</strong>
+                        </div>
+                        <div>
+                            <span>Total Amount</span>
+                            <strong class="tabular-nums">&#8377;{{ order.total_amount }}</strong>
+                        </div>
+                        <div>
+                            <span>Placed On</span>
+                            <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'order_detail' order.pk %}" class="primary-btn btn-sm">
+                        View Details &rarr;
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-orders">
+                <div class="empty-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+                <h2>No Orders Yet</h2>
+                <p>You haven't placed any assignment orders yet. Create your first order to get started.</p>
+                <a href="{% url 'order_create' %}" class="primary-btn">Place Your First Order</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

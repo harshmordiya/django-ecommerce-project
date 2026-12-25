@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign In | Correct</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="admin-login-body">
+
+<section class="admin-login-page">
+    <div class="admin-login-card">
+        <div class="admin-login-header">
+            <div class="auth-logo">C</div>
+            <span class="admin-login-chip">Web Admin Portal</span>
+            <h1>Administrator Sign In</h1>
+            <p>Enter your Admin ID and password to open the management dashboard.</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="validation-message {{ message.tags }}" role="alert" style="margin-bottom: 18px;">
+                    <span>{{ message }}</span>
+                    <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'admin_login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+            <div class="form-group">
+                <label for="admin_id">Admin ID / Username / Email</label>
+                <input
+                    type="text"
+                    id="admin_id"
+                    name="admin_id"
+                    value="{{ admin_id|default:'' }}"
+                    placeholder="e.g. admin or admin@correct.com"
+                    autocomplete="username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="admin_password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="admin_password"
+                        name="password"
+                        placeholder="Enter admin password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('admin_password', this)"
+                        aria-label="Show password"
+                    >
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-btn btn-block" style="height: 46px; margin-top: 8px;">
+                Sign In to Dashboard
+            </button>
+        </form>
+
+        <div class="admin-login-footer">
+            <a href="{% url 'home' %}">&larr; Back to Public Site</a>
+            <span class="dot-sep">&bull;</span>
+            <a href="/admin/">Default Django Admin</a>
+        </div>
+    </div>
+</section>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

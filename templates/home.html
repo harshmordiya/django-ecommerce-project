@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Correct | Smart Assignment & Service Management{% endblock %}
+
+{% block content %}
+<div class="hero-wrapper">
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="eyebrow-tag">Welcome to Correct</span>
+
+            <h1>Manage Orders.<br><span class="text-gradient">Simplify Everything.</span></h1>
+
+            <p>
+                Submit assignment orders, browse transparent service pricing, track progress
+                in real time, and stay connected with our support team — all in one clean workspace.
+            </p>
+
+            <div class="hero-actions">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'order_create' %}" class="primary-btn">Place New Order</a>
+                    <a href="{% url 'order_list' %}" class="secondary-btn">View My Orders</a>
+                {% else %}
+                    <a href="{% url 'customer_register' %}" class="primary-btn">Get Started Free</a>
+                    <a href="{% url 'about' %}" class="secondary-btn">Explore Services</a>
+                {% endif %}
+            </div>
+
+            <div class="hero-highlights">
+                <div class="hero-highlight">
+                    <strong>Fast</strong>
+                    <span>Simple ordering flow</span>
+                </div>
+                <div class="hero-highlight">
+                    <strong>Clear</strong>
+                    <span>Upfront pricing</span>
+                </div>
+                <div class="hero-highlight">
+                    <strong>Tracked</strong>
+                    <span>Live order updates</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-circle">C</div>
+            <div class="hero-note">
+                <strong>CORRECT PLATFORM</strong>
+                <small>Services, Orders &amp; Support made simple.</small>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="features-section">
+    <div class="section-heading">
+        <span class="eyebrow-tag">Why Choose Us</span>
+        <h2>Built for a Smooth Workflow</h2>
+        <p>Everything students, customers, and administrators need — cleanly organized into modular apps.</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <h3>Dedicated Accounts</h3>
+            <p>Manage your profile, contact number, and login securely in the customer module.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+            </div>
+            <h3>Easy Assignment Orders</h3>
+            <p>Place new orders, pick a service package, and track status from pending to completed.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+            </div>
+            <h3>Payments &amp; Support</h3>
+            <p>Transparent payment tracking and quick contact enquiries backed by the admin dashboard.</p>
+        </div>
+    </div>
+</section>
+
+{% if services %}
+<section class="services-section">
+    <div class="section-heading">
+        <span class="eyebrow-tag">Services &amp; Pricing</span>
+        <h2>Popular Packages</h2>
+        <p>Straightforward pricing managed directly from the admin panel.</p>
+    </div>
+
+    <div class="services-grid">
+        {% for service in services %}
+        <div class="service-card">
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description|truncatewords:22 }}</p>
+            <div class="service-price tabular-nums">&#8377;{{ service.price }}</div>
+            <a href="{% url 'order_create' %}" class="ghost-btn btn-sm">Order Now</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="cta-band" style="margin-top: 72px;">
+    <div class="cta-card">
+        <div>
+            <h2>Have a question or custom requirement?</h2>
+            <p>Send us an enquiry through our contact form and our team will respond promptly.</p>
+        </div>
+        <a href="{% url 'contact_submit' %}" class="primary-btn">Contact Support</a>
+    </div>
+</section>
+{% endblock %}

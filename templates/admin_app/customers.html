@@ -1,0 +1,59 @@
+{% extends 'admin_app/admin_base.html' %}
+
+{% block title %}Customers | Correct Admin{% endblock %}
+{% block page_heading %}Customer Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1>Customers</h1>
+        <p>View all registered customer accounts and their order activity.</p>
+    </div>
+    <div class="header-actions">
+        <span class="admin-badge">{{ total_customers }} Customers</span>
+        <a href="/admin/customer/customerprofile/" class="secondary-btn btn-sm">Edit in Django Admin</a>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h2>Registered Customers</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Orders</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td class="tabular-nums">#{{ customer.id }}</td>
+                    <td><strong>{{ customer.get_full_name|default:customer.username }}</strong></td>
+                    <td>{{ customer.email|default:customer.username }}</td>
+                    <td class="tabular-nums">{{ customer.customer_profile.contact|default:"—" }}</td>
+                    <td class="tabular-nums">{{ customer.order_count }}</td>
+                    <td>{{ customer.date_joined|date:"d M Y" }}</td>
+                    <td>
+                        <span class="status-badge {% if customer.is_active %}status-success{% else %}status-danger{% endif %}">
+                            {% if customer.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-message">No customers registered yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% block title %}Create Account | Correct{% endblock %}
+{% block global_messages %}{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-logo">C</div>
+
+        <h1>Create Account</h1>
+        <p class="auth-subtitle">Join Correct to place and track your assignment orders.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="validation-message {{ message.tags }}" role="alert" style="margin-bottom: 18px;">
+                    <span>{{ message }}</span>
+                    <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div id="clientErrorBox" class="validation-message error" role="alert" style="display: none; margin-bottom: 18px;">
+            <span id="clientErrorText"></span>
+            <button type="button" class="message-close" aria-label="Dismiss" onclick="this.parentElement.style.display='none';">&times;</button>
+        </div>
+
+        <form method="POST" id="registerForm" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    value="{{ full_name|default:'' }}"
+                    placeholder="Enter your full name"
+                    maxlength="20"
+                    pattern="[A-Za-z]+( [A-Za-z]+)*"
+                    title="Only English letters (A-Z, a-z) and spaces are allowed (max 20 characters)."
+                    autocomplete="name"
+                    required
+                >
+                <small>Only English letters and spaces (max 20 characters).</small>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email|default:'' }}"
+                    placeholder="user@gmail.com"
+                    maxlength="254"
+                    pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.com"
+                    title="Enter a valid email address ending exactly with .com."
+                    autocomplete="email"
+                    required
+                >
+                <small>Must be a valid email ending with .com only.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Contact Number</label>
+                <input
+                    type="tel"
+                    id="contact"
+                    name="contact"
+                    value="{{ contact|default:'' }}"
+                    placeholder="10-digit mobile number"
+                    maxlength="10"
+                    minlength="10"
+                    pattern="[0-9]{10}"
+                    inputmode="numeric"
+                    title="Enter exactly 10 numeric digits."
+                    autocomplete="tel"
+                    required
+                >
+                <small>Exactly 10 numeric digits (0–9 only).</small>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password (8–12 characters)"
+                        minlength="8"
+                        maxlength="12"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        onclick="togglePassword('password', this)"
+                        aria-label="Show password"
+                    >
+                        Show
+                    </button>
+                </div>
+                <small>Minimum 8 and maximum 12 characters.</small>
+            </div>
+
+            <button type="submit" class="primary-btn">Create Account</button>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{% url 'customer_login' %}">Sign In</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("registerForm");
+    const fullNameInput = document.getElementById("full_name");
+    const emailInput = document.getElementById("email");
+    const contactInput = document.getElementById("contact");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("clientErrorBox");
+    const errorText = document.getElementById("clientErrorText");
+
+    function showError(message, field) {
+        errorText.textContent = message;
+        errorBox.style.display = "flex";
+        if (field) field.focus();
+    }
+
+    function clearError() {
+        errorBox.style.display = "none";
+        errorText.textContent = "";
+    }
+
+    function sanitizeFullName(value) {
+        return value
+            .replace(/[^A-Za-z ]/g, "")
+            .replace(/^\s+/, "")
+            .replace(/\s{2,}/g, " ")
+            .slice(0, 20);
+    }
+
+    function sanitizeEmail(value) {
+        let cleaned = value.replace(/\s/g, "");
+        // Prevent any characters after ".com" (case-insensitive)
+        const comMatch = cleaned.match(/^([^@]+@[^@]+\.com)/i);
+        if (comMatch) {
+            cleaned = comMatch[1];
+        }
+        return cleaned;
+    }
+
+    function sanitizeContact(value) {
+        return value.replace(/[^0-9]/g, "").slice(0, 10);
+    }
+
+    fullNameInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (!/^[A-Za-z ]$/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    fullNameInput.addEventListener("input", () => {
+        fullNameInput.value = sanitizeFullName(fullNameInput.value);
+        clearError();
+    });
+
+    fullNameInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = fullNameInput.selectionStart;
+        const end = fullNameInput.selectionEnd;
+        const merged = fullNameInput.value.slice(0, start) + pasted + fullNameInput.value.slice(end);
+        fullNameInput.value = sanitizeFullName(merged);
+        clearError();
+    });
+
+    emailInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (e.key === " ") {
+            e.preventDefault();
+            return;
+        }
+        const val = emailInput.value;
+        const selStart = emailInput.selectionStart;
+        const selEnd = emailInput.selectionEnd;
+        if (/^[^@]+@[^@]+\.com$/i.test(val) && selStart === val.length && selEnd === val.length) {
+            e.preventDefault();
+        }
+    });
+
+    emailInput.addEventListener("input", () => {
+        emailInput.value = sanitizeEmail(emailInput.value);
+        clearError();
+    });
+
+    emailInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = emailInput.selectionStart;
+        const end = emailInput.selectionEnd;
+        const merged = emailInput.value.slice(0, start) + pasted + emailInput.value.slice(end);
+        emailInput.value = sanitizeEmail(merged);
+        clearError();
+    });
+
+    contactInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (!/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+            return;
+        }
+        const hasSelection = contactInput.selectionStart !== contactInput.selectionEnd;
+        if (contactInput.value.length >= 10 && !hasSelection) {
+            e.preventDefault();
+        }
+    });
+
+    contactInput.addEventListener("input", () => {
+        contactInput.value = sanitizeContact(contactInput.value);
+        clearError();
+    });
+
+    contactInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = contactInput.selectionStart;
+        const end = contactInput.selectionEnd;
+        const merged = contactInput.value.slice(0, start) + pasted + contactInput.value.slice(end);
+        contactInput.value = sanitizeContact(merged);
+        clearError();
+    });
+
+    passwordInput.addEventListener("input", () => {
+        if (passwordInput.value.length > 12) {
+            passwordInput.value = passwordInput.value.slice(0, 12);
+        }
+        clearError();
+    });
+
+    passwordInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = passwordInput.selectionStart;
+        const end = passwordInput.selectionEnd;
+        const merged = passwordInput.value.slice(0, start) + pasted + passwordInput.value.slice(end);
+        passwordInput.value = merged.slice(0, 12);
+        clearError();
+    });
+
+    form.addEventListener("submit", (e) => {
+        const fullName = fullNameInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
+        const contact = contactInput.value.trim();
+        const password = passwordInput.value;
+
+        fullNameInput.value = fullName;
+        emailInput.value = email;
+        contactInput.value = contact;
+
+        if (!fullName || !email || !contact || !password) {
+            e.preventDefault();
+            showError("Please fill in all required fields.");
+            return;
+        }
+
+        if (fullName.length > 20 || !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(fullName)) {
+            e.preventDefault();
+            showError("Full name must contain only English letters and spaces (maximum 20 characters).", fullNameInput);
+            return;
+        }
+
+        if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com$/.test(email)) {
+            e.preventDefault();
+            showError("Please enter a valid email address ending exactly with .com.", emailInput);
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(contact)) {
+            e.preventDefault();
+            showError("Contact number must contain exactly 10 numeric digits.", contactInput);
+            return;
+        }
+
+        if (password.length < 8 || password.length > 12) {
+            e.preventDefault();
+            showError("Password must be between 8 and 12 characters.", passwordInput);
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}
