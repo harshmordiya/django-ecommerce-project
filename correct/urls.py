@@ -21,7 +21,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('harsh.urls')),
+    path('', include('content.urls')),
 
     path('customer/', include('customer.urls')),
     path('orders/', include('orders.urls')),

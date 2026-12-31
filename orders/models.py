@@ -30,7 +30,7 @@ class Order(models.Model):
     quantity = models.PositiveIntegerField(default=1)
 
     total_amount = models.DecimalField(
-        max_digits=10,
+        max_digits=12,
         decimal_places=2,
         default=0
     )

@@ -1,44 +1,162 @@
 {% extends 'base.html' %}
 
-{% block title %}My Profile | Correct{% endblock %}
+{% block title %}My Profile | CORRECT{% endblock %}
 
 {% block content %}
-<section class="page-section">
-    <div class="profile-card">
-        <div class="profile-avatar">
-            {{ request.user.first_name|default:request.user.username|first|upper }}
+<section class="profile-page">
+    <div class="profile-container">
+
+        <div class="profile-banner">
+            <div class="profile-identity">
+                <div class="profile-avatar">
+                    {{ request.user.first_name|default:request.user.username|first|upper }}
+                </div>
+                <div class="profile-identity-text">
+                    <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+                    <p>{{ request.user.email|default:request.user.username }}</p>
+                </div>
+            </div>
+
+            <div class="profile-banner-actions">
+                <a href="{% url 'order_create' %}" class="primary-btn">Place New Order</a>
+                <a href="{% url 'customer_logout' %}" class="danger-btn">Logout</a>
+            </div>
         </div>
 
-        <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
-        <p class="auth-subtitle">Customer account details and quick actions.</p>
-
-        <div class="profile-info">
-            <div class="profile-row">
-                <span>Full Name</span>
-                <strong>{{ request.user.get_full_name|default:"Not provided" }}</strong>
-            </div>
-            <div class="profile-row">
-                <span>Email Address</span>
-                <strong>{{ request.user.email|default:request.user.username }}</strong>
-            </div>
-            <div class="profile-row">
-                <span>Contact Number</span>
-                <strong class="tabular-nums">{{ profile.contact|default:"Not provided" }}</strong>
-            </div>
-            <div class="profile-row">
+        <div class="profile-stats-grid">
+            <div class="profile-stat-card">
                 <span>Total Orders</span>
                 <strong class="tabular-nums">{{ order_count }}</strong>
+                <small>All submitted requests</small>
             </div>
-            <div class="profile-row">
-                <span>Member Since</span>
-                <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+            <div class="profile-stat-card">
+                <span>Pending Orders</span>
+                <strong class="tabular-nums">{{ pending_orders }}</strong>
+                <small>Awaiting review</small>
+            </div>
+            <div class="profile-stat-card">
+                <span>Completed Orders</span>
+                <strong class="tabular-nums">{{ completed_orders }}</strong>
+                <small>Successfully delivered</small>
+            </div>
+            <div class="profile-stat-card">
+                <span>Account Status</span>
+                <strong class="profile-stat-active">Active</strong>
+                <small>Member since {{ request.user.date_joined|date:"M Y" }}</small>
             </div>
         </div>
 
-        <div class="profile-actions">
-            <a href="{% url 'order_list' %}" class="primary-btn">View My Orders</a>
-            <a href="{% url 'order_create' %}" class="secondary-btn">Place New Order</a>
-            <a href="{% url 'customer_logout' %}" class="danger-btn">Logout</a>
+        <div class="profile-main-grid">
+            <div class="profile-panel">
+                <div class="profile-panel-header">
+                    <h2>Personal Information</h2>
+                </div>
+                <div class="profile-info-list">
+                    <div class="profile-info-row">
+                        <span>Full Name</span>
+                        <strong>{{ request.user.get_full_name|default:"Not provided" }}</strong>
+                    </div>
+                    <div class="profile-info-row">
+                        <span>Email Address</span>
+                        <strong>{{ request.user.email|default:request.user.username }}</strong>
+                    </div>
+                    <div class="profile-info-row">
+                        <span>Contact Number</span>
+                        <strong class="tabular-nums">{{ profile.contact|default:"Not provided" }}</strong>
+                    </div>
+                    <div class="profile-info-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+                    <div class="profile-info-row">
+                        <span>Member Since</span>
+                        <strong>{{ request.user.date_joined|date:"d M Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-panel">
+                <div class="profile-panel-header">
+                    <h2>Quick Actions</h2>
+                </div>
+                <div class="profile-quick-links">
+                    <a href="{% url 'order_list' %}" class="profile-quick-item">
+                        <div>
+                            <strong>My Orders</strong>
+                            <span>View all orders and live status</span>
+                        </div>
+                        <span class="profile-quick-arrow">&rarr;</span>
+                    </a>
+                    <a href="{% url 'order_create' %}" class="profile-quick-item">
+                        <div>
+                            <strong>Place New Order</strong>
+                            <span>Submit a new assignment request</span>
+                        </div>
+                        <span class="profile-quick-arrow">&rarr;</span>
+                    </a>
+                    <a href="{% url 'about' %}#services" class="profile-quick-item">
+                        <div>
+                            <strong>Services &amp; Pricing</strong>
+                            <span>Explore academic packages and rates</span>
+                        </div>
+                        <span class="profile-quick-arrow">&rarr;</span>
+                    </a>
+                    <a href="{% url 'contact_submit' %}" class="profile-quick-item">
+                        <div>
+                            <strong>Contact Support</strong>
+                            <span>Send an enquiry to our team</span>
+                        </div>
+                        <span class="profile-quick-arrow">&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-panel profile-orders-panel">
+            <div class="profile-panel-header">
+                <h2>Recent Orders</h2>
+                <a href="{% url 'order_list' %}" class="ghost-btn btn-sm">View All Orders</a>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Title</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><strong class="tabular-nums">#{{ order.order_number }}</strong></td>
+                            <td>{{ order.title }}</td>
+                            <td class="tabular-nums">{{ order.quantity }}</td>
+                            <td class="tabular-nums">&#8377;{{ order.total_amount }}</td>
+                            <td>
+                                <span class="status-badge
+                                    {% if order.status == 'completed' %}status-success
+                                    {% elif order.status == 'processing' %}status-processing
+                                    {% elif order.status == 'cancelled' %}status-danger
+                                    {% else %}status-pending{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                            <td><a href="{% url 'order_detail' order.pk %}" class="secondary-btn btn-sm">Details</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty-message">You have not placed any orders yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </section>

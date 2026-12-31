@@ -1,5 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Create Account | Correct{% endblock %}
+
+{% block title %}Create Account | CORRECT{% endblock %}
+
+{% block header %}{% endblock %}
+
 {% block global_messages %}{% endblock %}
 
 {% block content %}
@@ -8,20 +12,20 @@
         <div class="auth-logo">C</div>
 
         <h1>Create Account</h1>
-        <p class="auth-subtitle">Join Correct to place and track your assignment orders.</p>
+        <p class="auth-subtitle">Join CORRECT to place and track your assignment orders.</p>
 
         {% if messages %}
             {% for message in messages %}
-                <div class="validation-message {{ message.tags }}" role="alert" style="margin-bottom: 18px;">
+                <div class="validation-message {{ message.tags }} auth-alert" role="alert">
                     <span>{{ message }}</span>
                     <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
                 </div>
             {% endfor %}
         {% endif %}
 
-        <div id="clientErrorBox" class="validation-message error" role="alert" style="display: none; margin-bottom: 18px;">
+        <div id="clientErrorBox" class="validation-message error auth-alert is-hidden" role="alert">
             <span id="clientErrorText"></span>
-            <button type="button" class="message-close" aria-label="Dismiss" onclick="this.parentElement.style.display='none';">&times;</button>
+            <button type="button" class="message-close" id="clientErrorClose" aria-label="Dismiss">&times;</button>
         </div>
 
         <form method="POST" id="registerForm" novalidate>
@@ -77,7 +81,7 @@
                     autocomplete="tel"
                     required
                 >
-                <small>Exactly 10 numeric digits (0–9 only).</small>
+                <small>Exactly 10 numeric digits (0-9 only).</small>
             </div>
 
             <div class="form-group">
@@ -87,7 +91,7 @@
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Create a password (8–12 characters)"
+                        placeholder="Create a password (8-12 characters)"
                         minlength="8"
                         maxlength="12"
                         autocomplete="new-password"
@@ -116,6 +120,8 @@
 </section>
 {% endblock %}
 
+{% block footer %}{% endblock %}
+
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -126,16 +132,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const passwordInput = document.getElementById("password");
     const errorBox = document.getElementById("clientErrorBox");
     const errorText = document.getElementById("clientErrorText");
+    const errorClose = document.getElementById("clientErrorClose");
 
     function showError(message, field) {
         errorText.textContent = message;
-        errorBox.style.display = "flex";
+        errorBox.classList.remove("is-hidden");
         if (field) field.focus();
     }
 
     function clearError() {
-        errorBox.style.display = "none";
+        errorBox.classList.add("is-hidden");
         errorText.textContent = "";
+    }
+
+    if (errorClose) {
+        errorClose.addEventListener("click", clearError);
     }
 
     function sanitizeFullName(value) {
@@ -148,7 +159,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function sanitizeEmail(value) {
         let cleaned = value.replace(/\s/g, "");
-        // Prevent any characters after ".com" (case-insensitive)
         const comMatch = cleaned.match(/^([^@]+@[^@]+\.com)/i);
         if (comMatch) {
             cleaned = comMatch[1];

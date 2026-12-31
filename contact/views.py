@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from admin_app.decorators import custom_admin_required
+from customer.views import valid_contact, valid_email, valid_full_name
 
 from .models import ContactEnquiry
 
@@ -31,7 +32,7 @@ def contact_list(request):
 def contact_submit(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
-        email = request.POST.get('email', '').strip()
+        email = request.POST.get('email', '').strip().lower()
         phone = request.POST.get('phone', '').strip()
         subject = request.POST.get('subject', '').strip()
         message_body = request.POST.get('message', '').strip()
@@ -46,6 +47,27 @@ def contact_submit(request):
 
         if not all([name, email, phone, subject, message_body]):
             messages.error(request, 'Please fill in all fields before submitting.')
+            return render(request, 'contact/contact_form.html', form_data)
+
+        if not valid_full_name(name):
+            messages.error(
+                request,
+                'Full name must contain only English letters and spaces (maximum 20 characters).'
+            )
+            return render(request, 'contact/contact_form.html', form_data)
+
+        if not valid_contact(phone):
+            messages.error(
+                request,
+                'Phone number must contain exactly 10 numeric digits.'
+            )
+            return render(request, 'contact/contact_form.html', form_data)
+
+        if not valid_email(email):
+            messages.error(
+                request,
+                'Please enter a valid email address ending exactly with .com.'
+            )
             return render(request, 'contact/contact_form.html', form_data)
 
         ContactEnquiry.objects.create(

@@ -1,28 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Contact Us | Correct{% endblock %}
+{% block title %}Contact Us | CORRECT{% endblock %}
 
 {% block global_messages %}{% endblock %}
 
 {% block content %}
 <section class="auth-section">
     <div class="auth-card auth-card-wide">
-        <div style="text-align: center;">
+        <div class="form-card-header">
             <span class="eyebrow-tag">Get In Touch</span>
-            <h1 style="margin-top: 12px;">Contact Us</h1>
+            <h1 class="form-card-title">Contact Us</h1>
             <p class="auth-subtitle">Have a question about services, pricing, or an order? Send us a message.</p>
         </div>
 
         {% if messages %}
             {% for message in messages %}
-                <div class="validation-message {{ message.tags }}" role="alert" style="margin-bottom: 18px;">
+                <div class="validation-message {{ message.tags }} auth-alert" role="alert">
                     <span>{{ message }}</span>
                     <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
                 </div>
             {% endfor %}
         {% endif %}
 
-        <form method="POST">
+        <div id="contactErrorBox" class="validation-message error auth-alert is-hidden" role="alert">
+            <span id="contactErrorText"></span>
+            <button type="button" class="message-close" id="contactErrorClose" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <form method="POST" id="contactForm" novalidate>
             {% csrf_token %}
 
             <div class="form-row">
@@ -34,8 +39,13 @@
                         name="name"
                         value="{{ name|default:'' }}"
                         placeholder="Your full name"
+                        maxlength="20"
+                        pattern="[A-Za-z]+( [A-Za-z]+)*"
+                        title="Only English letters (A-Z, a-z) and spaces are allowed (max 20 characters)."
+                        autocomplete="name"
                         required
                     >
+                    <small>Only English letters and spaces (max 20 characters).</small>
                 </div>
 
                 <div class="form-group">
@@ -46,9 +56,15 @@
                         name="phone"
                         value="{{ phone|default:'' }}"
                         placeholder="10-digit mobile number"
-                        maxlength="15"
+                        maxlength="10"
+                        minlength="10"
+                        pattern="[0-9]{10}"
+                        inputmode="numeric"
+                        title="Enter exactly 10 numeric digits."
+                        autocomplete="tel"
                         required
                     >
+                    <small>Exactly 10 numeric digits (0-9 only).</small>
                 </div>
             </div>
 
@@ -59,9 +75,14 @@
                     id="email"
                     name="email"
                     value="{{ email|default:'' }}"
-                    placeholder="you@example.com"
+                    placeholder="user@gmail.com"
+                    maxlength="254"
+                    pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.com"
+                    title="Enter a valid email address ending exactly with .com."
+                    autocomplete="email"
                     required
                 >
+                <small>Must be a valid email ending with .com only.</small>
             </div>
 
             <div class="form-group">
@@ -90,4 +111,177 @@
         </form>
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("contactForm");
+    const nameInput = document.getElementById("name");
+    const phoneInput = document.getElementById("phone");
+    const emailInput = document.getElementById("email");
+    const subjectInput = document.getElementById("subject");
+    const messageInput = document.getElementById("message");
+    const errorBox = document.getElementById("contactErrorBox");
+    const errorText = document.getElementById("contactErrorText");
+    const errorClose = document.getElementById("contactErrorClose");
+
+    function showError(message, field) {
+        errorText.textContent = message;
+        errorBox.classList.remove("is-hidden");
+        if (field) field.focus();
+    }
+
+    function clearError() {
+        errorBox.classList.add("is-hidden");
+        errorText.textContent = "";
+    }
+
+    if (errorClose) {
+        errorClose.addEventListener("click", clearError);
+    }
+
+    function sanitizeFullName(value) {
+        return value
+            .replace(/[^A-Za-z ]/g, "")
+            .replace(/^\s+/, "")
+            .replace(/\s{2,}/g, " ")
+            .slice(0, 20);
+    }
+
+    function sanitizePhone(value) {
+        return value.replace(/[^0-9]/g, "").slice(0, 10);
+    }
+
+    function sanitizeEmail(value) {
+        let cleaned = value.replace(/\s/g, "");
+        const comMatch = cleaned.match(/^([^@]+@[^@]+\.com)/i);
+        if (comMatch) {
+            cleaned = comMatch[1];
+        }
+        return cleaned;
+    }
+
+    // 1. Full Name: letters and spaces only, max 20 characters
+    nameInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (!/^[A-Za-z ]$/.test(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    nameInput.addEventListener("input", () => {
+        nameInput.value = sanitizeFullName(nameInput.value);
+        clearError();
+    });
+
+    nameInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = nameInput.selectionStart;
+        const end = nameInput.selectionEnd;
+        const merged = nameInput.value.slice(0, start) + pasted + nameInput.value.slice(end);
+        nameInput.value = sanitizeFullName(merged);
+        clearError();
+    });
+
+    // 2. Phone Number: digits only (0-9), strictly max 10 digits
+    phoneInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (!/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+            return;
+        }
+        const hasSelection = phoneInput.selectionStart !== phoneInput.selectionEnd;
+        if (phoneInput.value.length >= 10 && !hasSelection) {
+            e.preventDefault();
+        }
+    });
+
+    phoneInput.addEventListener("input", () => {
+        phoneInput.value = sanitizePhone(phoneInput.value);
+        clearError();
+    });
+
+    phoneInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = phoneInput.selectionStart;
+        const end = phoneInput.selectionEnd;
+        const merged = phoneInput.value.slice(0, start) + pasted + phoneInput.value.slice(end);
+        phoneInput.value = sanitizePhone(merged);
+        clearError();
+    });
+
+    // 3. Email: no spaces and nothing allowed after ".com"
+    emailInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (e.key === " ") {
+            e.preventDefault();
+            return;
+        }
+        const val = emailInput.value;
+        const selStart = emailInput.selectionStart;
+        const selEnd = emailInput.selectionEnd;
+        if (/^[^@]+@[^@]+\.com$/i.test(val) && selStart === val.length && selEnd === val.length) {
+            e.preventDefault();
+        }
+    });
+
+    emailInput.addEventListener("input", () => {
+        emailInput.value = sanitizeEmail(emailInput.value);
+        clearError();
+    });
+
+    emailInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = emailInput.selectionStart;
+        const end = emailInput.selectionEnd;
+        const merged = emailInput.value.slice(0, start) + pasted + emailInput.value.slice(end);
+        emailInput.value = sanitizeEmail(merged);
+        clearError();
+    });
+
+    // Final frontend validation on submit
+    form.addEventListener("submit", (e) => {
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
+        const subject = subjectInput.value.trim();
+        const message = messageInput.value.trim();
+
+        nameInput.value = name;
+        phoneInput.value = phone;
+        emailInput.value = email;
+
+        if (!name || !phone || !email || !subject || !message) {
+            e.preventDefault();
+            showError("Please fill in all fields before submitting.");
+            return;
+        }
+
+        if (name.length > 20 || !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(name)) {
+            e.preventDefault();
+            showError("Full name must contain only English letters and spaces (maximum 20 characters).", nameInput);
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+            e.preventDefault();
+            showError("Phone number must contain exactly 10 numeric digits.", phoneInput);
+            return;
+        }
+
+        if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com$/.test(email)) {
+            e.preventDefault();
+            showError("Please enter a valid email address ending exactly with .com.", emailInput);
+            return;
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -1,34 +1,35 @@
 {% extends 'base.html' %}
 
-{% block title %}Correct | Smart Assignment & Service Management{% endblock %}
+{% block title %}CORRECT | Smart Assignment &amp; Support Platform{% endblock %}
 
 {% block content %}
-<div class="hero-wrapper">
-    <section class="hero-section">
+
+<section class="hero-wrapper">
+    <div class="hero-section">
         <div class="hero-content">
-            <span class="eyebrow-tag">Welcome to Correct</span>
 
-            <h1>Manage Orders.<br><span class="text-gradient">Simplify Everything.</span></h1>
+            <h1>Smarter Academic Support.<br><span class="hero-accent">Made Simple.</span></h1>
 
-            <p>
-                Submit assignment orders, browse transparent service pricing, track progress
-                in real time, and stay connected with our support team — all in one clean workspace.
+            <p class="hero-description">
+                Explore academic services, review transparent pricing, submit assignment
+                requirements, and track every order from pending to completed inside one
+                organized student platform.
             </p>
 
             <div class="hero-actions">
                 {% if request.user.is_authenticated %}
                     <a href="{% url 'order_create' %}" class="primary-btn">Place New Order</a>
-                    <a href="{% url 'order_list' %}" class="secondary-btn">View My Orders</a>
+                    <a href="{% url 'order_list' %}" class="secondary-btn">My Orders</a>
                 {% else %}
                     <a href="{% url 'customer_register' %}" class="primary-btn">Get Started Free</a>
-                    <a href="{% url 'about' %}" class="secondary-btn">Explore Services</a>
+                    <a href="{% url 'about' %}#services" class="secondary-btn">View Services &amp; Pricing</a>
                 {% endif %}
             </div>
 
             <div class="hero-highlights">
                 <div class="hero-highlight">
-                    <strong>Fast</strong>
-                    <span>Simple ordering flow</span>
+                    <strong>Simple</strong>
+                    <span>Guided order flow</span>
                 </div>
                 <div class="hero-highlight">
                     <strong>Clear</strong>
@@ -36,96 +37,200 @@
                 </div>
                 <div class="hero-highlight">
                     <strong>Tracked</strong>
-                    <span>Live order updates</span>
+                    <span>Live status updates</span>
                 </div>
             </div>
         </div>
 
         <div class="hero-visual">
-            <div class="hero-circle">C</div>
-            <div class="hero-note">
-                <strong>CORRECT PLATFORM</strong>
-                <small>Services, Orders &amp; Support made simple.</small>
-            </div>
-        </div>
-    </section>
-</div>
+            <div class="hero-brand-panel">
+                <div class="hero-brand-top">
+                    <span class="hero-circle">C</span>
+                    <div>
+                        <strong>CORRECT</strong>
+                        <small>Assignment &amp; Support Platform</small>
+                    </div>
+                </div>
 
-<section class="features-section">
-    <div class="section-heading">
-        <span class="eyebrow-tag">Why Choose Us</span>
-        <h2>Built for a Smooth Workflow</h2>
-        <p>Everything students, customers, and administrators need — cleanly organized into modular apps.</p>
-    </div>
+                <div class="hero-panel-list">
+                    <div class="hero-panel-row">
+                        <span>Services</span>
+                        <strong>Formatting, Reports &amp; Decks</strong>
+                    </div>
+                    <div class="hero-panel-row">
+                        <span>Tracking</span>
+                        <strong>Pending to Completed</strong>
+                    </div>
+                    <div class="hero-panel-row">
+                        <span>Support</span>
+                        <strong>Direct Student Enquiries</strong>
+                    </div>
+                </div>
 
-    <div class="feature-grid">
-        <div class="feature-card">
-            <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+                <div class="hero-panel-foot">
+                    <span>Ready to submit a request?</span>
+                    <a href="{% url 'order_create' %}">Submit Order &rarr;</a>
+                </div>
             </div>
-            <h3>Dedicated Accounts</h3>
-            <p>Manage your profile, contact number, and login securely in the customer module.</p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
-            </div>
-            <h3>Easy Assignment Orders</h3>
-            <p>Place new orders, pick a service package, and track status from pending to completed.</p>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                    <line x1="2" y1="10" x2="22" y2="10"></line>
-                </svg>
-            </div>
-            <h3>Payments &amp; Support</h3>
-            <p>Transparent payment tracking and quick contact enquiries backed by the admin dashboard.</p>
         </div>
     </div>
 </section>
 
-{% if services %}
-<section class="services-section">
+<section class="intro-section" id="about-intro">
+    <div class="intro-container">
+        <div class="intro-copy">
+            <h2>Built for Students Who Value Clarity and Deadlines</h2>
+            <p>
+                CORRECT brings academic services, transparent pricing, assignment order
+                submissions, payment tracking, and contact support together into one
+                clean, reliable platform so you can stay focused on your studies.
+            </p>
+            <a href="{% url 'about' %}" class="ghost-btn btn-sm">Learn More About Us</a>
+        </div>
+
+        <div class="intro-metrics">
+            <div class="intro-metric">
+                <strong class="tabular-nums">04</strong>
+                <span>Simple Steps</span>
+            </div>
+            <div class="intro-metric">
+                <strong class="tabular-nums">100%</strong>
+                <span>Upfront Pricing</span>
+            </div>
+            <div class="intro-metric">
+                <strong class="tabular-nums">24/7</strong>
+                <span>Enquiry Access</span>
+            </div>
+            <div class="intro-metric">
+                <strong class="tabular-nums">{% if total_active_services %}{{ total_active_services }}{% else %}3+{% endif %}</strong>
+                <span>Active Services</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="services-section" id="services">
     <div class="section-heading">
-        <span class="eyebrow-tag">Services &amp; Pricing</span>
-        <h2>Popular Packages</h2>
-        <p>Straightforward pricing managed directly from the admin panel.</p>
+        <h2>Academic Services &amp; Starting Prices</h2>
+        <p>Choose from our structured service packages or send a custom assignment request.</p>
     </div>
 
     <div class="services-grid">
-        {% for service in services %}
-        <div class="service-card">
-            <h3>{{ service.name }}</h3>
-            <p>{{ service.description|truncatewords:22 }}</p>
-            <div class="service-price tabular-nums">&#8377;{{ service.price }}</div>
-            <a href="{% url 'order_create' %}" class="ghost-btn btn-sm">Order Now</a>
-        </div>
+        {% if services %}
+            {% for service in services %}
+            <article class="service-card">
+                <h3>{{ service.name }}</h3>
+                <p>{{ service.description|truncatewords:24 }}</p>
+                <div class="service-card-foot">
+                    <div class="service-price tabular-nums">
+                        <span>Starting at</span>
+                        <strong>&#8377;{{ service.price }}</strong>
+                    </div>
+                    <a href="{% url 'order_create' %}" class="primary-btn btn-sm">Order Now</a>
+                </div>
+            </article>
+            {% endfor %}
+        {% else %}
+            {% for service in default_services %}
+            <article class="service-card {% if service.featured %}service-card-featured{% endif %}">
+                <span class="service-tier {% if service.featured %}service-tier-featured{% endif %}">{{ service.tag }}</span>
+                <h3>{{ service.name }}</h3>
+                <p>{{ service.description }}</p>
+                <div class="service-card-foot">
+                    <div class="service-price tabular-nums">
+                        <span>Starting at</span>
+                        <strong>&#8377;{{ service.price }}</strong>
+                    </div>
+                    <a href="{% url 'order_create' %}" class="primary-btn btn-sm">Order Now</a>
+                </div>
+            </article>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="section-bottom-link">
+        <a href="{% url 'about' %}#services" class="secondary-btn">Explore All Services &amp; Pricing</a>
+    </div>
+</section>
+
+<section class="benefits-section" id="benefits">
+    <div class="section-heading">
+        <h2>Why Students Choose CORRECT</h2>
+        <p>Designed around straightforward ordering, accurate tracking, and reliable support.</p>
+    </div>
+
+    <div class="benefits-grid">
+        {% for benefit in benefits %}
+        <article class="benefit-card">
+            <h3>{{ benefit.title }}</h3>
+            <p>{{ benefit.description }}</p>
+        </article>
         {% endfor %}
     </div>
 </section>
-{% endif %}
 
-<section class="cta-band" style="margin-top: 72px;">
+<section class="process-section" id="process">
+    <div class="section-heading">
+        <h2>Simple Four-Step Process</h2>
+        <p>From account creation to completed order, every stage is easy to follow.</p>
+    </div>
+
+    <div class="process-grid">
+        {% for item in process_steps %}
+        <article class="process-step">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="pricing-cta-section" id="pricing">
+    <div class="pricing-cta-card">
+        <div class="pricing-cta-content">
+            <h2>Transparent Rates for Every Academic Task</h2>
+            <p>
+                Review our full pricing catalog before placing an order, or submit your
+                assignment details directly to receive a clear estimate.
+            </p>
+        </div>
+        <div class="pricing-cta-actions">
+            <a href="{% url 'about' %}#services" class="secondary-btn">Check Full Pricing</a>
+            <a href="{% url 'order_create' %}" class="primary-btn">Submit Assignment</a>
+        </div>
+    </div>
+</section>
+
+<section class="faq-section" id="faqs">
+    <div class="section-heading">
+        <h2>Frequently Asked Questions</h2>
+        <p>Quick answers about services, pricing, orders, and customer accounts.</p>
+    </div>
+
+    <div class="faq-accordion">
+        {% for faq in faqs %}
+        <details class="faq-item" {% if forloop.first %}open{% endif %}>
+            <summary>{{ faq.question }}</summary>
+            <p>{{ faq.answer }}</p>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-section">
     <div class="cta-card">
         <div>
-            <h2>Have a question or custom requirement?</h2>
-            <p>Send us an enquiry through our contact form and our team will respond promptly.</p>
+            <h2>Have Questions About Services or Orders?</h2>
+            <p>Send an enquiry to our support team and get clear answers quickly.</p>
         </div>
-        <a href="{% url 'contact_submit' %}" class="primary-btn">Contact Support</a>
+        <div class="cta-actions">
+            <a href="{% url 'contact_submit' %}" class="cta-btn-light">Contact Support</a>
+            {% if not request.user.is_authenticated %}
+                <a href="{% url 'customer_register' %}" class="cta-btn-outline">Create Account</a>
+            {% else %}
+                <a href="{% url 'order_list' %}" class="cta-btn-outline">My Orders</a>
+            {% endif %}
+        </div>
     </div>
 </section>
 {% endblock %}

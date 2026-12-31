@@ -104,7 +104,16 @@ def customer_list(request):
 @custom_admin_required
 def order_manage(request):
     if request.method == 'POST':
+        action = request.POST.get('action', 'update')
         order_id = request.POST.get('order_id')
+
+        if action == 'delete' and order_id:
+            order = get_object_or_404(Order, pk=order_id)
+            order_number = order.order_number
+            order.delete()
+            messages.success(request, f'Order #{order_number} deleted successfully.')
+            return redirect('admin_orders')
+
         new_status = request.POST.get('status')
         valid_statuses = dict(Order.ORDER_STATUS).keys()
         if order_id and new_status in valid_statuses:

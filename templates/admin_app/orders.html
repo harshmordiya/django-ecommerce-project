@@ -11,7 +11,6 @@
     </div>
     <div class="header-actions">
         <span class="admin-badge">{{ total_orders }} Orders</span>
-        <a href="/admin/orders/order/" class="secondary-btn btn-sm">Open in Django Admin</a>
     </div>
 </div>
 
@@ -52,16 +51,25 @@
                     </td>
                     <td>{{ order.created_at|date:"d M Y" }}</td>
                     <td>
-                        <form method="POST" class="inline-status-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="order_id" value="{{ order.id }}">
-                            <select name="status" class="inline-select">
-                                {% for value, label in status_choices %}
-                                    <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                            <button type="submit" class="primary-btn btn-sm">Save</button>
-                        </form>
+                        <div class="inline-status-form">
+                            <form method="POST" class="inline-status-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <select name="status" class="inline-select">
+                                    {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="primary-btn btn-sm">Save</button>
+                            </form>
+                            <form method="POST" onsubmit="return confirm('Delete order #{{ order.order_number }}?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <button type="submit" class="danger-btn btn-sm">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}

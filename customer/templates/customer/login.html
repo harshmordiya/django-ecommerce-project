@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 
-{% block title %}Login | Correct{% endblock %}
+{% block title %}Login | CORRECT{% endblock %}
+
+{% block header %}{% endblock %}
 
 {% block global_messages %}{% endblock %}
 
@@ -14,14 +16,19 @@
 
         {% if messages %}
             {% for message in messages %}
-                <div class="validation-message {{ message.tags }}" role="alert" style="margin-bottom: 18px;">
+                <div class="validation-message {{ message.tags }} auth-alert" role="alert">
                     <span>{{ message }}</span>
                     <button type="button" class="message-close" aria-label="Dismiss">&times;</button>
                 </div>
             {% endfor %}
         {% endif %}
 
-        <form method="POST" id="loginForm">
+        <div id="loginErrorBox" class="validation-message error auth-alert is-hidden" role="alert">
+            <span id="loginErrorText"></span>
+            <button type="button" class="message-close" id="loginErrorClose" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <form method="POST" id="loginForm" novalidate>
             {% csrf_token %}
 
             <div class="form-group">
@@ -31,11 +38,12 @@
                     id="email"
                     name="email"
                     value="{{ email|default:'' }}"
-                    placeholder="you@example.com or admin"
+                    placeholder="user@gmail.com or admin"
                     maxlength="254"
                     autocomplete="username"
                     required
                 >
+                <small>Emails must end exactly with .com (or enter your Admin ID).</small>
             </div>
 
             <div class="form-group">
@@ -45,7 +53,7 @@
                         type="password"
                         id="password"
                         name="password"
-                        placeholder="Enter your password"
+                        placeholder="Enter password"
                         autocomplete="current-password"
                         required
                     >
@@ -58,6 +66,7 @@
                         Show
                     </button>
                 </div>
+                <small>Minimum 8 and maximum 12 characters.</small>
             </div>
 
             <button type="submit" class="primary-btn">Sign In</button>
@@ -69,4 +78,127 @@
         </p>
     </div>
 </section>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const errorBox = document.getElementById("loginErrorBox");
+    const errorText = document.getElementById("loginErrorText");
+    const errorClose = document.getElementById("loginErrorClose");
+
+    function showError(message, field) {
+        errorText.textContent = message;
+        errorBox.classList.remove("is-hidden");
+        if (field) field.focus();
+    }
+
+    function clearError() {
+        errorBox.classList.add("is-hidden");
+        errorText.textContent = "";
+    }
+
+    if (errorClose) {
+        errorClose.addEventListener("click", clearError);
+    }
+
+    function sanitizeIdentifier(value) {
+        let cleaned = value.replace(/\s/g, "");
+        // For email addresses, block anything typed/pasted after ".com"
+        const comMatch = cleaned.match(/^([^@]+@[^@]+\.com)/i);
+        if (comMatch) {
+            cleaned = comMatch[1];
+        }
+        return cleaned;
+    }
+
+    emailInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        if (e.key === " ") {
+            e.preventDefault();
+            return;
+        }
+        const val = emailInput.value;
+        const selStart = emailInput.selectionStart;
+        const selEnd = emailInput.selectionEnd;
+        if (/^[^@]+@[^@]+\.com$/i.test(val) && selStart === val.length && selEnd === val.length) {
+            e.preventDefault();
+        }
+    });
+
+    emailInput.addEventListener("input", () => {
+        emailInput.value = sanitizeIdentifier(emailInput.value);
+        clearError();
+    });
+
+    emailInput.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = emailInput.selectionStart;
+        const end = emailInput.selectionEnd;
+        const merged = emailInput.value.slice(0, start) + pasted + emailInput.value.slice(end);
+        emailInput.value = sanitizeIdentifier(merged);
+        clearError();
+    });
+
+    passwordInput.addEventListener("input", () => {
+        if (emailInput.value.includes("@") && passwordInput.value.length > 12) {
+            passwordInput.value = passwordInput.value.slice(0, 12);
+        }
+        clearError();
+    });
+
+    passwordInput.addEventListener("paste", (e) => {
+        if (!emailInput.value.includes("@")) {
+            clearError();
+            return;
+        }
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData("text");
+        const start = passwordInput.selectionStart;
+        const end = passwordInput.selectionEnd;
+        const merged = passwordInput.value.slice(0, start) + pasted + passwordInput.value.slice(end);
+        passwordInput.value = merged.slice(0, 12);
+        clearError();
+    });
+
+    form.addEventListener("submit", (e) => {
+        const identifier = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        emailInput.value = identifier;
+
+        if (!identifier || !password) {
+            e.preventDefault();
+            showError("Please enter your email or Admin ID and password.");
+            return;
+        }
+
+        // Bypass customer format validation when logging in with an Admin ID (no '@')
+        if (!identifier.includes("@")) {
+            return;
+        }
+
+        const lowerEmail = identifier.toLowerCase();
+        emailInput.value = lowerEmail;
+        if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com$/.test(lowerEmail)) {
+            e.preventDefault();
+            showError("Please enter a valid email address ending exactly with .com.", emailInput);
+            return;
+        }
+
+        if (password.length < 8 || password.length > 12) {
+            e.preventDefault();
+            showError("Password must be between 8 and 12 characters.", passwordInput);
+            return;
+        }
+    });
+});
+</script>
 {% endblock %}

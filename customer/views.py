@@ -6,6 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from .models import CustomerProfile
 
@@ -36,6 +37,7 @@ def valid_contact(contact):
 def valid_password(password):
     return 8 <= len(password) <= 12
 
+
 def customer_login(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
@@ -52,29 +54,87 @@ def customer_login(request):
         messages.error(request, "Please enter your email or Admin ID and password.")
         return render(request, "customer/login.html", {"email": identifier})
 
-    user = authenticate(request, username=identifier, password=password)
+    direct_user = authenticate(request, username=identifier, password=password)
+
+    if direct_user is None and "@" in identifier:
+        matched_staff = User.objects.filter(
+            email__iexact=identifier.lower(),
+            is_staff=True
+        ).first()
+
+        if matched_staff:
+            direct_user = authenticate(
+                request,
+                username=matched_staff.username,
+                password=password
+            )
+
+    if direct_user is not None and direct_user.is_staff:
+        login(request, direct_user)
+        messages.success(
+            request,
+            f"Welcome back, {direct_user.first_name or direct_user.username}!"
+        )
+        return redirect("admin_dashboard")
+
+    if "@" in identifier:
+        if not valid_email(identifier):
+            messages.error(
+                request,
+                "Please enter a valid email address ending exactly with .com."
+            )
+            return render(request, "customer/login.html", {"email": identifier})
+
+    if not valid_password(password):
+        messages.error(
+            request,
+            "Password must be between 8 and 12 characters."
+        )
+        return render(request, "customer/login.html", {"email": identifier})
+
+    user = direct_user
+
     if user is None and "@" in identifier:
         identifier_lower = identifier.lower()
-        user = authenticate(request, username=identifier_lower, password=password)
+        user = authenticate(
+            request,
+            username=identifier_lower,
+            password=password
+        )
+
         if user is None:
-            matched_user = User.objects.filter(email__iexact=identifier_lower).first()
+            matched_user = User.objects.filter(
+                email__iexact=identifier_lower
+            ).first()
+
             if matched_user:
-                user = authenticate(request, username=matched_user.username, password=password)
+                user = authenticate(
+                    request,
+                    username=matched_user.username,
+                    password=password
+                )
 
     if user is not None:
         login(request, user)
-        if user.is_staff:
-            messages.success(request, f"Welcome back, {user.first_name or user.username}!")
-            return redirect("admin_dashboard")
+        messages.success(
+            request,
+            f"Welcome back, {user.first_name or user.username}!"
+        )
 
-        messages.success(request, f"Welcome back, {user.first_name or user.username}!")
         next_url = request.GET.get("next") or request.POST.get("next")
-        if next_url and next_url.startswith("/"):
+
+        if next_url and url_has_allowed_host_and_scheme(
+            url=next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure()
+        ):
             return redirect(next_url)
+
         return redirect("home")
 
     messages.error(request, "Invalid email/Admin ID or password.")
     return render(request, "customer/login.html", {"email": identifier})
+
 
 def customer_register(request):
     if request.user.is_authenticated:
@@ -157,7 +217,11 @@ def customer_profile(request):
         user=request.user,
         defaults={"contact": ""}
     )
-    order_count = request.user.orders.count() if hasattr(request.user, "orders") else 0
+    user_orders = request.user.orders.all() if hasattr(request.user, "orders") else None
+    order_count = user_orders.count() if user_orders is not None else 0
+    pending_orders = user_orders.filter(status="pending").count() if user_orders is not None else 0
+    completed_orders = user_orders.filter(status="completed").count() if user_orders is not None else 0
+    recent_orders = user_orders.order_by("-created_at")[:3] if user_orders is not None else []
 
     return render(
         request,
@@ -165,6 +229,9 @@ def customer_profile(request):
         {
             "profile": profile,
             "order_count": order_count,
+            "pending_orders": pending_orders,
+            "completed_orders": completed_orders,
+            "recent_orders": recent_orders,
         }
     )
 

@@ -15,11 +15,24 @@ function togglePassword(inputId, button) {
 document.addEventListener("DOMContentLoaded", () => {
     // Mobile navigation drawer (public site)
     const menuBtn = document.getElementById("mobileMenuBtn");
-    const mainNav = document.getElementById("mainNav");
-    if (menuBtn && mainNav) {
+    const navDrawer = document.getElementById("navDrawer");
+    if (menuBtn && navDrawer) {
         menuBtn.addEventListener("click", () => {
-            const isOpen = mainNav.classList.toggle("open");
+            const isOpen = navDrawer.classList.toggle("open");
+            menuBtn.classList.toggle("is-open", isOpen);
             menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (
+                navDrawer.classList.contains("open") &&
+                !navDrawer.contains(e.target) &&
+                !menuBtn.contains(e.target)
+            ) {
+                navDrawer.classList.remove("open");
+                menuBtn.classList.remove("is-open");
+                menuBtn.setAttribute("aria-expanded", "false");
+            }
         });
     }
 

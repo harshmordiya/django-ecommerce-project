@@ -4,20 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Correct | Assignment & Service Platform{% endblock %}</title>
+    <title>{% block title %}CORRECT | Smart Assignment &amp; Support Platform{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
+{% block header %}
 <header class="site-header">
     <div class="nav-container">
         <a href="{% url 'home' %}" class="brand">
             <span class="brand-icon">C</span>
-            CORRECT
+            <span class="brand-text">CORRECT</span>
         </a>
 
         <button
@@ -26,38 +27,42 @@
             class="mobile-menu-btn"
             aria-label="Toggle navigation"
             aria-expanded="false"
-            aria-controls="mainNav"
+            aria-controls="navDrawer"
         >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
         </button>
 
-        <nav class="main-nav" id="mainNav">
-            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
-            <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
-            <a href="{% url 'contact_submit' %}" class="{% if request.resolver_match.url_name == 'contact_submit' %}active{% endif %}">Contact</a>
-            {% if request.user.is_authenticated %}
-                <a href="{% url 'order_list' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}">My Orders</a>
-                <a href="{% url 'customer_profile' %}" class="{% if request.resolver_match.url_name == 'customer_profile' %}active{% endif %}">Profile</a>
-            {% endif %}
-        </nav>
-
-        <div class="nav-actions">
-            {% if request.user.is_authenticated %}
-                {% if request.user.is_staff %}
-                    <a href="{% url 'admin_dashboard' %}" class="nav-admin-pill">Admin Panel</a>
+        <div class="nav-drawer" id="navDrawer">
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+                <a href="{% url 'about' %}#services">Services</a>
+                <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+                <a href="{% url 'contact_submit' %}" class="{% if request.resolver_match.url_name == 'contact_submit' %}active{% endif %}">Contact</a>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'order_list' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}">My Orders</a>
                 {% endif %}
-                <a href="{% url 'customer_logout' %}" class="nav-login">Logout</a>
-            {% else %}
-                <a href="{% url 'customer_login' %}" class="nav-login">Login</a>
-                <a href="{% url 'customer_register' %}" class="nav-register">Sign Up</a>
-            {% endif %}
+            </nav>
+
+            <div class="nav-actions">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-admin-pill">Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'customer_profile' %}" class="nav-profile-link {% if request.resolver_match.url_name == 'customer_profile' %}active{% endif %}">
+                        <span class="nav-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+                        <span>{{ request.user.first_name|default:request.user.username }}</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'customer_login' %}" class="nav-login">Login</a>
+                    <a href="{% url 'customer_register' %}" class="nav-register">Sign Up</a>
+                {% endif %}
+            </div>
         </div>
     </div>
 </header>
+{% endblock %}
 
 {% block global_messages %}
 {% if messages %}
@@ -72,61 +77,63 @@
 {% endif %}
 {% endblock %}
 
-<main>
+<main class="main-content">
     {% block content %}
     {% endblock %}
 </main>
 
+{% block footer %}
 <footer class="site-footer">
     <div class="footer-grid">
         <div class="footer-brand">
             <a href="{% url 'home' %}" class="brand">
                 <span class="brand-icon">C</span>
-                CORRECT
+                <span class="brand-text">CORRECT</span>
             </a>
-            <p>A clean, organized platform for managing services, assignment orders, payments, and customer support in one place.</p>
+            <p>Smart Assignment &amp; Support Platform helping students explore academic services, check pricing, submit orders, and track requests smoothly.</p>
         </div>
 
         <div class="footer-col">
-            <h4>Public</h4>
+            <h4>Public Navigation</h4>
             <ul>
                 <li><a href="{% url 'home' %}">Home</a></li>
-                <li><a href="{% url 'about' %}">About &amp; Services</a></li>
+                <li><a href="{% url 'about' %}#services">Services</a></li>
+                <li><a href="{% url 'about' %}">About Us</a></li>
                 <li><a href="{% url 'contact_submit' %}">Contact Us</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
-            <h4>Account</h4>
+            <h4>Customer Account</h4>
             <ul>
                 {% if request.user.is_authenticated %}
                     <li><a href="{% url 'customer_profile' %}">My Profile</a></li>
                     <li><a href="{% url 'order_list' %}">My Orders</a></li>
-                    <li><a href="{% url 'order_create' %}">Place Order</a></li>
+                    <li><a href="{% url 'customer_logout' %}">Logout</a></li>
                 {% else %}
-                    <li><a href="{% url 'customer_login' %}">Customer Login</a></li>
-                    <li><a href="{% url 'customer_register' %}">Create Account</a></li>
+                    <li><a href="{% url 'customer_login' %}">Login</a></li>
+                    <li><a href="{% url 'customer_register' %}">Register</a></li>
                 {% endif %}
             </ul>
         </div>
 
         <div class="footer-col">
-            <h4>Admin</h4>
+            <h4>Support</h4>
             <ul>
-                <li><a href="{% url 'admin_login' %}">Custom Admin Login</a></li>
-                <li><a href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
-                <li><a href="/admin/">Default Django Admin</a></li>
+                <li><a href="{% url 'home' %}#faqs">FAQs</a></li>
+                <li><a href="{% url 'about' %}#services">Pricing</a></li>
+                <li><a href="{% url 'contact_submit' %}">Contact Support</a></li>
             </ul>
         </div>
     </div>
 
-    <div class="copyright">
-        <span>&copy; 2026 Correct Platform. All rights reserved.</span>
-        <span>Built with Django</span>
+    <div class="footer-bottom">
+        <p>&copy; {% now "Y" %} CORRECT. All Rights Reserved.</p>
     </div>
 </footer>
+{% endblock %}
 
-<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/main.js' %}?v=3"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

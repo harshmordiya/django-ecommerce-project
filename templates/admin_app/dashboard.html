@@ -10,52 +10,36 @@
         <p>Live overview of customers, assignment orders, payments, enquiries, and services.</p>
     </div>
     <div class="header-actions">
-        <a href="{% url 'admin_services' %}" class="primary-btn btn-sm">+ Add Service</a>
-        <a href="/admin/" class="secondary-btn btn-sm">Open Django Admin</a>
+        <a href="{% url 'admin_services' %}" class="primary-btn btn-sm">Add Service</a>
     </div>
 </div>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-icon customers-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
-        </div>
         <h3>Total Customers</h3>
         <h2>{{ total_customers }}</h2>
         <p>Registered accounts</p>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon orders-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-        </div>
         <h3>Total Orders</h3>
         <h2>{{ total_orders }}</h2>
         <p>{{ pending_orders }} pending review</p>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon payments-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-        </div>
         <h3>Total Payments</h3>
         <h2>{{ total_payments }}</h2>
         <p>&#8377;{{ total_revenue }} completed revenue</p>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon enquiries-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-        </div>
         <h3>Contact Enquiries</h3>
         <h2>{{ total_enquiries }}</h2>
         <p>{{ new_enquiries }} new messages</p>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon services-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-        </div>
         <h3>Services</h3>
         <h2>{{ total_services }}</h2>
         <p>Pricing catalog entries</p>
@@ -63,10 +47,6 @@
 </div>
 
 <div class="table-card">
-    <div class="table-card-header">
-        <h2>Recent Orders</h2>
-        <a href="{% url 'admin_orders' %}" class="ghost-btn btn-sm">Manage All</a>
-    </div>
     <div class="table-responsive">
         <table class="data-table">
             <thead>
