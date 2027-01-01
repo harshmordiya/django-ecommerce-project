@@ -104,7 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function sanitizeAmount(value) {
-        // Keep only digits and at most one decimal point
         let cleaned = value.replace(/[^0-9.]/g, "");
         const dotIndex = cleaned.indexOf(".");
         if (dotIndex !== -1) {

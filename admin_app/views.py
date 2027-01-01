@@ -5,6 +5,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from contact.models import ContactEnquiry
 from orders.models import Order
@@ -27,7 +28,6 @@ def admin_login(request):
             messages.error(request, 'Please enter both Admin ID and password.')
             return render(request, 'admin_app/login.html', {'admin_id': admin_id, 'next': next_url})
 
-        # Allow login with either Django username OR email address
         user = authenticate(request, username=admin_id, password=password)
         if user is None and '@' in admin_id:
             matched_user = User.objects.filter(email__iexact=admin_id).first()
@@ -44,7 +44,11 @@ def admin_login(request):
 
         login(request, user)
         messages.success(request, f'Welcome to the Admin Panel, {user.first_name or user.username}.')
-        if next_url and next_url.startswith('/'):
+        if next_url and url_has_allowed_host_and_scheme(
+            url=next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
             return redirect(next_url)
         return redirect('admin_dashboard')
 

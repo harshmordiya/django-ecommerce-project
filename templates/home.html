@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}CORRECT | Smart Assignment &amp; Support Platform{% endblock %}
 
@@ -21,10 +22,16 @@
                     <a href="{% url 'order_create' %}" class="primary-btn">Place New Order</a>
                     <a href="{% url 'order_list' %}" class="secondary-btn">My Orders</a>
                 {% else %}
-                    <a href="{% url 'customer_register' %}" class="primary-btn">Get Started Free</a>
-                    <a href="{% url 'about' %}#services" class="secondary-btn">View Services &amp; Pricing</a>
+                    <a href="{% url 'customer_register' %}" class="primary-btn">Register Free</a>
+                    <a href="{% url 'customer_login' %}" class="secondary-btn">Login</a>
                 {% endif %}
             </div>
+            {% if not request.user.is_authenticated %}
+                <p class="hero-sub-link">
+                    Want to check packages first?
+                    <a href="{% url 'about' %}#services">View Services &amp; Pricing</a>
+                </p>
+            {% endif %}
 
             <div class="hero-highlights">
                 <div class="hero-highlight">
@@ -43,35 +50,11 @@
         </div>
 
         <div class="hero-visual">
-            <div class="hero-brand-panel">
-                <div class="hero-brand-top">
-                    <span class="hero-circle">C</span>
-                    <div>
-                        <strong>CORRECT</strong>
-                        <small>Assignment &amp; Support Platform</small>
-                    </div>
-                </div>
-
-                <div class="hero-panel-list">
-                    <div class="hero-panel-row">
-                        <span>Services</span>
-                        <strong>Formatting, Reports &amp; Decks</strong>
-                    </div>
-                    <div class="hero-panel-row">
-                        <span>Tracking</span>
-                        <strong>Pending to Completed</strong>
-                    </div>
-                    <div class="hero-panel-row">
-                        <span>Support</span>
-                        <strong>Direct Student Enquiries</strong>
-                    </div>
-                </div>
-
-                <div class="hero-panel-foot">
-                    <span>Ready to submit a request?</span>
-                    <a href="{% url 'order_create' %}">Submit Order &rarr;</a>
-                </div>
-            </div>
+            <img
+                src="{% static 'images/hero-banner.jpg' %}"
+                alt="Clean academic assignment document and folder illustration"
+                class="hero-image"
+            >
         </div>
     </div>
 </section>
@@ -224,10 +207,12 @@
             <p>Send an enquiry to our support team and get clear answers quickly.</p>
         </div>
         <div class="cta-actions">
-            <a href="{% url 'contact_submit' %}" class="cta-btn-light">Contact Support</a>
             {% if not request.user.is_authenticated %}
-                <a href="{% url 'customer_register' %}" class="cta-btn-outline">Create Account</a>
+                <a href="{% url 'customer_register' %}" class="cta-btn-light">Register</a>
+                <a href="{% url 'customer_login' %}" class="cta-btn-outline">Login</a>
+                <a href="{% url 'contact_submit' %}" class="cta-btn-outline">Contact Support</a>
             {% else %}
+                <a href="{% url 'contact_submit' %}" class="cta-btn-light">Contact Support</a>
                 <a href="{% url 'order_list' %}" class="cta-btn-outline">My Orders</a>
             {% endif %}
         </div>

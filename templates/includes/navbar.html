@@ -1,0 +1,64 @@
+<div class="nav-drawer" id="navDrawer">
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'about' %}#services">Services</a>
+        <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+        <a href="{% url 'contact_submit' %}" class="{% if request.resolver_match.url_name == 'contact_submit' %}active{% endif %}">Contact</a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'order_list' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}">My Orders</a>
+        {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+        {% if request.user.is_authenticated %}
+            <div class="profile-dropdown" id="profileDropdown">
+                <button
+                    type="button"
+                    class="profile-dropdown-trigger"
+                    id="profileDropdownBtn"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls="profileDropdownMenu"
+                >
+                    <span class="nav-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+                    <span class="profile-trigger-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    <span class="role-badge {% if request.user.is_staff %}role-admin{% else %}role-customer{% endif %}">
+                        {% if request.user.is_staff %}ADMIN{% else %}CUSTOMER{% endif %}
+                    </span>
+                    <span class="dropdown-chevron" aria-hidden="true"></span>
+                </button>
+
+                <div class="profile-dropdown-menu" id="profileDropdownMenu" role="menu">
+                    <div class="dropdown-user-header">
+                        <span class="dropdown-avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+                        <div class="dropdown-user-meta">
+                            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                            <span class="dropdown-user-email">{{ request.user.email|default:request.user.username }}</span>
+                            <span class="role-badge {% if request.user.is_staff %}role-admin{% else %}role-customer{% endif %}">
+                                {% if request.user.is_staff %}ADMIN{% else %}CUSTOMER{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-links">
+                        {% if request.user.is_staff %}
+                            <a href="{% url 'admin_dashboard' %}" role="menuitem">Dashboard</a>
+                        {% else %}
+                            <a href="{% url 'order_list' %}" role="menuitem">My Orders</a>
+                        {% endif %}
+                        <a href="{% url 'customer_profile' %}" role="menuitem">My Profile</a>
+                        <a href="{% url 'customer_change_password' %}" role="menuitem">Security &amp; Password</a>
+                        <a href="{% url 'contact_submit' %}" role="menuitem">Help &amp; Support</a>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <a href="{% url 'customer_logout' %}" class="dropdown-logout" role="menuitem">Logout</a>
+                </div>
+            </div>
+        {% else %}
+            <a href="{% url 'customer_login' %}" class="nav-login">Login</a>
+            <a href="{% url 'customer_register' %}" class="nav-register">Register</a>
+        {% endif %}
+    </div>
+</div>

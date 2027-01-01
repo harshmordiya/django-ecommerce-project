@@ -9,7 +9,7 @@
 {% block content %}
 <section class="auth-section">
     <div class="auth-card">
-        <div class="auth-logo">C</div>
+        <a href="{% url 'home' %}" class="auth-logo" aria-label="Go to CORRECT home page" title="Back to Home">C</a>
 
         <h1>Welcome Back</h1>
         <p class="auth-subtitle">Sign in with your customer email or Admin ID.</p>
@@ -69,6 +69,10 @@
                 <small>Minimum 8 and maximum 12 characters.</small>
             </div>
 
+            <div class="auth-forgot-row">
+                <a href="{% url 'customer_forgot_password' %}">Forgot password?</a>
+            </div>
+
             <button type="submit" class="primary-btn">Sign In</button>
         </form>
 
@@ -109,7 +113,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function sanitizeIdentifier(value) {
         let cleaned = value.replace(/\s/g, "");
-        // For email addresses, block anything typed/pasted after ".com"
         const comMatch = cleaned.match(/^([^@]+@[^@]+\.com)/i);
         if (comMatch) {
             cleaned = comMatch[1];
@@ -132,8 +135,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    function shouldLimitPassword() {
+        const val = emailInput.value.trim();
+        return val === "" || val.includes("@");
+    }
+
     emailInput.addEventListener("input", () => {
         emailInput.value = sanitizeIdentifier(emailInput.value);
+        if (shouldLimitPassword() && passwordInput.value.length > 12) {
+            passwordInput.value = passwordInput.value.slice(0, 12);
+        }
         clearError();
     });
 
@@ -144,18 +155,30 @@ document.addEventListener("DOMContentLoaded", () => {
         const end = emailInput.selectionEnd;
         const merged = emailInput.value.slice(0, start) + pasted + emailInput.value.slice(end);
         emailInput.value = sanitizeIdentifier(merged);
+        if (shouldLimitPassword() && passwordInput.value.length > 12) {
+            passwordInput.value = passwordInput.value.slice(0, 12);
+        }
         clearError();
     });
 
+    passwordInput.addEventListener("keydown", (e) => {
+        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End", "Enter"];
+        if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
+        const hasSelection = passwordInput.selectionStart !== passwordInput.selectionEnd;
+        if (shouldLimitPassword() && passwordInput.value.length >= 12 && !hasSelection) {
+            e.preventDefault();
+        }
+    });
+
     passwordInput.addEventListener("input", () => {
-        if (emailInput.value.includes("@") && passwordInput.value.length > 12) {
+        if (shouldLimitPassword() && passwordInput.value.length > 12) {
             passwordInput.value = passwordInput.value.slice(0, 12);
         }
         clearError();
     });
 
     passwordInput.addEventListener("paste", (e) => {
-        if (!emailInput.value.includes("@")) {
+        if (!shouldLimitPassword()) {
             clearError();
             return;
         }
@@ -180,7 +203,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Bypass customer format validation when logging in with an Admin ID (no '@')
         if (!identifier.includes("@")) {
             return;
         }

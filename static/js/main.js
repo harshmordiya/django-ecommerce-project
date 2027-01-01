@@ -1,7 +1,3 @@
-/* ==========================================================
-   CORRECT | Frontend Interactions
-   ========================================================== */
-
 function togglePassword(inputId, button) {
     const passwordInput = document.getElementById(inputId);
     if (!passwordInput) return;
@@ -13,7 +9,6 @@ function togglePassword(inputId, button) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Mobile navigation drawer (public site)
     const menuBtn = document.getElementById("mobileMenuBtn");
     const navDrawer = document.getElementById("navDrawer");
     if (menuBtn && navDrawer) {
@@ -36,7 +31,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Mobile sidebar drawer (custom admin panel)
     const adminMenuBtn = document.getElementById("adminMenuBtn");
     const adminSidebar = document.getElementById("adminSidebar");
     if (adminMenuBtn && adminSidebar) {
@@ -54,7 +48,30 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Dismissible flash messages
+    const profileDropdown = document.getElementById("profileDropdown");
+    const profileDropdownBtn = document.getElementById("profileDropdownBtn");
+    if (profileDropdown && profileDropdownBtn) {
+        profileDropdownBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = profileDropdown.classList.toggle("open");
+            profileDropdownBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!profileDropdown.contains(e.target)) {
+                profileDropdown.classList.remove("open");
+                profileDropdownBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                profileDropdown.classList.remove("open");
+                profileDropdownBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
+
     document.querySelectorAll(".message-close").forEach((btn) => {
         btn.addEventListener("click", () => {
             const alert = btn.closest(".message, .validation-message");
@@ -66,7 +83,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Auto-hide success alerts after 5 seconds
     document.querySelectorAll(".global-messages .message.success").forEach((alert) => {
         setTimeout(() => {
             if (!alert.isConnected) return;
@@ -76,7 +92,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 5000);
     });
 
-    // Dynamic total price preview on the New Order form
     const serviceSelect = document.getElementById("service_id");
     const qtyInput = document.getElementById("quantity");
     const amountInput = document.getElementById("total_amount");

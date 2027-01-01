@@ -1,0 +1,53 @@
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <a href="{% url 'home' %}" class="brand">
+                <span class="brand-icon">C</span>
+                <span class="brand-text">CORRECT</span>
+            </a>
+            <p>Smart Assignment &amp; Support Platform helping students explore academic services, check pricing, submit orders, and track requests smoothly.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Public Navigation</h4>
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'about' %}#services">Services</a></li>
+                <li><a href="{% url 'about' %}">About Us</a></li>
+                <li><a href="{% url 'contact_submit' %}">Contact Us</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Customer Account</h4>
+            <ul>
+                {% if request.user.is_authenticated %}
+                    <li><a href="{% url 'customer_profile' %}">My Profile</a></li>
+                    <li><a href="{% url 'order_list' %}">My Orders</a></li>
+                    <li><a href="{% url 'customer_logout' %}">Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'customer_login' %}">Login</a></li>
+                    <li><a href="{% url 'customer_register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="{% url 'home' %}#faqs">FAQs</a></li>
+                <li><a href="{% url 'about' %}#services">Pricing</a></li>
+                <li><a href="{% url 'contact_submit' %}">Contact Support</a></li>
+            </ul>
+            <div class="footer-contact-details">
+                <p>support@correctplatform.com</p>
+                <p>+91 98765 43210</p>
+                <p>Mon-Sat, 9:00 AM - 7:00 PM</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>&copy; {% now "Y" %} CORRECT. All Rights Reserved.</p>
+    </div>
+</footer>

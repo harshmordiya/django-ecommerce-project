@@ -2,7 +2,7 @@ import re
 
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
@@ -145,6 +145,7 @@ def customer_register(request):
         email = request.POST.get("email", "").strip().lower()
         contact = request.POST.get("contact", "").strip()
         password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
 
         form_data = {
             "full_name": full_name,
@@ -152,7 +153,7 @@ def customer_register(request):
             "contact": contact,
         }
 
-        if not all([full_name, email, contact, password]):
+        if not all([full_name, email, contact, password, confirm_password]):
             messages.error(request, "Please fill in all required fields.")
             return render(request, "customer/register.html", form_data)
 
@@ -185,6 +186,20 @@ def customer_register(request):
             messages.error(
                 request,
                 "Password must be between 8 and 12 characters."
+            )
+            return render(request, "customer/register.html", form_data)
+
+        if not valid_password(confirm_password):
+            messages.error(
+                request,
+                "Confirm password must be between 8 and 12 characters."
+            )
+            return render(request, "customer/register.html", form_data)
+
+        if password != confirm_password:
+            messages.error(
+                request,
+                "Password and confirm password do not match."
             )
             return render(request, "customer/register.html", form_data)
 
@@ -234,6 +249,92 @@ def customer_profile(request):
             "recent_orders": recent_orders,
         }
     )
+
+@login_required(login_url="customer_login")
+def customer_change_password(request):
+    if request.method == "POST":
+        current_password = request.POST.get("current_password", "")
+        new_password = request.POST.get("new_password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not all([current_password, new_password, confirm_password]):
+            messages.error(request, "Please fill in all password fields.")
+            return render(request, "customer/change_password.html")
+
+        if not request.user.check_password(current_password):
+            messages.error(request, "Current password is incorrect.")
+            return render(request, "customer/change_password.html")
+
+        if not valid_password(new_password):
+            messages.error(request, "New password must be between 8 and 12 characters.")
+            return render(request, "customer/change_password.html")
+
+        if new_password != confirm_password:
+            messages.error(request, "New password and confirm password do not match.")
+            return render(request, "customer/change_password.html")
+
+        if new_password == current_password:
+            messages.error(request, "New password must be different from your current password.")
+            return render(request, "customer/change_password.html")
+
+        request.user.set_password(new_password)
+        request.user.save()
+        update_session_auth_hash(request, request.user)
+        messages.success(request, "Your password has been updated successfully.")
+        return redirect("customer_change_password")
+
+    return render(request, "customer/change_password.html")
+
+
+def customer_forgot_password(request):
+    if request.user.is_authenticated:
+        return redirect("customer_change_password")
+
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        contact = request.POST.get("contact", "").strip()
+        new_password = request.POST.get("new_password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        form_data = {
+            "email": email,
+            "contact": contact,
+        }
+
+        if not all([email, contact, new_password, confirm_password]):
+            messages.error(request, "Please fill in all required fields.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        if not valid_email(email):
+            messages.error(request, "Please enter a valid email address ending exactly with .com.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        if not valid_contact(contact):
+            messages.error(request, "Contact number must contain exactly 10 numeric digits.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        if not valid_password(new_password):
+            messages.error(request, "New password must be between 8 and 12 characters.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        if new_password != confirm_password:
+            messages.error(request, "New password and confirm password do not match.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        user = User.objects.filter(email__iexact=email, is_staff=False, is_superuser=False).first()
+        profile = CustomerProfile.objects.filter(user=user, contact=contact).first() if user else None
+
+        if not user or not profile:
+            messages.error(request, "No customer account matches that email and contact number.")
+            return render(request, "customer/forgot_password.html", form_data)
+
+        user.set_password(new_password)
+        user.save()
+        messages.success(request, "Password reset successfully. Please sign in with your new password.")
+        return redirect("customer_login")
+
+    return render(request, "customer/forgot_password.html")
+
 
 def customer_logout(request):
     logout(request)

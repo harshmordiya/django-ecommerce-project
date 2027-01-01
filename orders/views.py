@@ -67,7 +67,6 @@ def order_create(request):
                 messages.error(request, 'Amount cannot be negative.')
                 return render(request, 'orders/order_create.html', form_data)
 
-            # Max 10 digits before decimal point
             integer_part = amount_raw.split('.', 1)[0].lstrip('-')
             if len(integer_part) > 10 or parsed > MAX_ORDER_AMOUNT:
                 messages.error(request, 'Amount cannot exceed 10 digits (max 9,999,999,999).')

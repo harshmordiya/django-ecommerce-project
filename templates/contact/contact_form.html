@@ -162,7 +162,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return cleaned;
     }
 
-    // 1. Full Name: letters and spaces only, max 20 characters
     nameInput.addEventListener("keydown", (e) => {
         const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Tab", "Home", "End"];
         if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
@@ -186,7 +185,6 @@ document.addEventListener("DOMContentLoaded", () => {
         clearError();
     });
 
-    // 2. Phone Number: digits only (0-9), strictly max 10 digits
     phoneInput.addEventListener("keydown", (e) => {
         const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
         if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
@@ -215,7 +213,6 @@ document.addEventListener("DOMContentLoaded", () => {
         clearError();
     });
 
-    // 3. Email: no spaces and nothing allowed after ".com"
     emailInput.addEventListener("keydown", (e) => {
         const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
         if (e.ctrlKey || e.metaKey || allowedKeys.includes(e.key)) return;
@@ -246,7 +243,6 @@ document.addEventListener("DOMContentLoaded", () => {
         clearError();
     });
 
-    // Final frontend validation on submit
     form.addEventListener("submit", (e) => {
         const name = nameInput.value.trim();
         const phone = phoneInput.value.trim();

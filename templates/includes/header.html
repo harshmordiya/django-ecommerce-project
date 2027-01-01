@@ -1,0 +1,23 @@
+<header class="site-header">
+    <div class="nav-container">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-icon">C</span>
+            <span class="brand-text">CORRECT</span>
+        </a>
+
+        <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="navDrawer"
+        >
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+        </button>
+
+        {% include 'includes/navbar.html' %}
+    </div>
+</header>
